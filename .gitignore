@@ -30,3 +30,4 @@ application-local.yml
 
 # Root-level PNG files
 /*.png
+/Images/**

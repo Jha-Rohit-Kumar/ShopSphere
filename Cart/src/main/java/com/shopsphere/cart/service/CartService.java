@@ -2,15 +2,13 @@ package com.shopsphere.cart.service;
 
 import com.shopsphere.cart.dto.request.CreateCartRequest;
 import com.shopsphere.cart.entity.Cart;
-import com.shopsphere.cart.entity.CartItem;
 import com.shopsphere.cart.enums.CartStatus;
 import com.shopsphere.cart.expetion.CartNotFoundException;
 import com.shopsphere.cart.expetion.IllegalCartStatusException;
-import com.shopsphere.cart.respository.CartRepository;
+import com.shopsphere.cart.repository.CartRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 

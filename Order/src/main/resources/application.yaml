@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: Order
+
+services:
+  cart:
+    url : http://localhost:8083

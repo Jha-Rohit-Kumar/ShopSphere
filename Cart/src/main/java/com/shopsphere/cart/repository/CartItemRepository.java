@@ -1,4 +1,4 @@
-package com.shopsphere.cart.respository;
+package com.shopsphere.cart.repository;
 
 import com.shopsphere.cart.entity.CartItem;
 import org.springframework.data.jpa.repository.JpaRepository;

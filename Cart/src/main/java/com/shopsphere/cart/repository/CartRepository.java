@@ -1,4 +1,4 @@
-package com.shopsphere.cart.respository;
+package com.shopsphere.cart.repository;
 
 import com.shopsphere.cart.entity.Cart;
 import com.shopsphere.cart.enums.CartStatus;
