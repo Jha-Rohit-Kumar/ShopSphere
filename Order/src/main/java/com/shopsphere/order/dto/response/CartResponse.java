@@ -1,5 +1,6 @@
 package com.shopsphere.order.dto.response;
 
+import com.shopsphere.order.enums.CartStatus;
 import lombok.Data;
 
 import java.util.List;
@@ -10,6 +11,8 @@ public class CartResponse {
     private UUID id;
 
     private UUID customerId;
+
+    private CartStatus status;
 
     private List<CartItemResponse> cartItems;
 }
