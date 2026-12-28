@@ -2,6 +2,20 @@ spring:
   application:
     name: Order
 
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shopsphere_order
+    username: rohit
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+
+server:
+  port: 8084
+
 services:
   cart:
     url : http://localhost:8083

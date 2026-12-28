@@ -71,4 +71,22 @@ public class CartService {
 
         return cart;
     }
+
+    @Transactional
+    public void checkoutCart(UUID cartId, UUID customerId) {
+
+        int updatedRows = cartRepository.updateCartStatus(
+                cartId,
+                customerId,
+                CartStatus.ACTIVE,
+                CartStatus.CHECKED_OUT
+        );
+
+        if (updatedRows == 0) {
+            throw new IllegalCartStatusException(
+                    "Cart cannot be checked out. It may not exist, " +
+                            "belong to another customer, or already be checked out."
+            );
+        }
+    }
 }

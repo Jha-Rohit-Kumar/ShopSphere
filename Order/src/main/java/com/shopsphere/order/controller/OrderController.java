@@ -2,11 +2,13 @@ package com.shopsphere.order.controller;
 
 import com.shopsphere.order.dto.request.CreateOrderRequest;
 import com.shopsphere.order.dto.response.OrderResponse;
+import com.shopsphere.order.entity.Order;
 import com.shopsphere.order.service.JwtService;
 import com.shopsphere.order.service.OrderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -34,5 +36,46 @@ public class OrderController {
         return ResponseEntity.ok(
                 orderService.createOrder(customerId, request)
         );
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrderById(
+            @PathVariable UUID orderId,
+            @RequestHeader("Authorization") String authorization) {
+
+        UUID customerId = jwtService.extractUserId(
+                authorization.substring(7)
+        );
+
+        return ResponseEntity.ok(
+                orderService.getOrderById(orderId, customerId)
+        );
+    }
+
+    @GetMapping("/customer")
+    public ResponseEntity<List<OrderResponse>> getOrderByCustomerId(
+            @RequestHeader("Authorization") String authorization) {
+
+        UUID customerId = jwtService.extractUserId(
+                authorization.substring(7)
+        );
+
+        return ResponseEntity.ok(
+                orderService.getOrderByCustomerId(customerId)
+        );
+    }
+
+    @PatchMapping("/{orderId}/cancel")
+    public ResponseEntity<Void> cancelOrder(
+            @PathVariable UUID orderId,
+            @RequestHeader("Authorization") String authorization) {
+
+        UUID customerId = jwtService.extractUserId(
+                authorization.substring(7)
+        );
+
+        orderService.cancelOrder(orderId, customerId);
+
+        return ResponseEntity.noContent().build();
     }
 }

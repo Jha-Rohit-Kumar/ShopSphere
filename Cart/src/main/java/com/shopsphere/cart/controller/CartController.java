@@ -84,4 +84,10 @@ public class CartController {
     public void clearCartItems(@PathVariable UUID cartId){
         cartItemService.removeAllCartItemFromCart(cartId);
     }
+
+    @PutMapping("/{cartId}/checkout")
+    public ResponseEntity<Void> checkoutCart(@PathVariable UUID cartId, @PathVariable UUID customerId) {
+        cartService.checkoutCart(cartId, customerId);
+        return ResponseEntity.noContent().build();
+    }
 }

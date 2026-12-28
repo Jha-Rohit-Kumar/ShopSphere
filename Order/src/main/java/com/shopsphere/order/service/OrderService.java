@@ -11,8 +11,11 @@ import com.shopsphere.order.enums.CartStatus;
 import com.shopsphere.order.enums.OrderStatus;
 import com.shopsphere.order.exception.CartOwnershipException;
 import com.shopsphere.order.exception.InvalidCartException;
+import com.shopsphere.order.exception.InvalidOrderException;
+import com.shopsphere.order.exception.OrderNotFoundException;
 import com.shopsphere.order.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,6 +33,7 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
+    @Transactional
     public OrderResponse createOrder(
             UUID customerId,
             CreateOrderRequest request) {
@@ -50,7 +54,7 @@ public class OrderService {
         // 4. Validate cart items
         if (cartResponse.getCartItems() == null ||
                 cartResponse.getCartItems().isEmpty()) {
-            throw new RuntimeException("Cart is empty");
+            throw new InvalidCartException("Cart is empty");
         }
 
         Order order = new Order();
@@ -58,8 +62,6 @@ public class OrderService {
         order.setCartId(cartResponse.getId());
         order.setCustomerId(customerId);
         order.setStatus(OrderStatus.PENDING_PAYMENT);
-
-        List<OrderItem> orderItems = new ArrayList<>();
 
         BigDecimal totalAmount = BigDecimal.ZERO;
 
@@ -79,6 +81,16 @@ public class OrderService {
                     .multiply(BigDecimal.valueOf(
                             cartItemResponse.getQuantity()));
 
+            if (cartItemResponse.getQuantity() == null ||
+                    cartItemResponse.getQuantity() <= 0) {
+                throw new InvalidCartException("Invalid product quantity");
+            }
+
+            if (cartItemResponse.getUnitPrice() == null ||
+                    cartItemResponse.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
+                throw new InvalidCartException("Invalid product price");
+            }
+
             orderItem.setSubtotal(itemTotal);
 
             totalAmount = totalAmount.add(itemTotal);
@@ -92,16 +104,79 @@ public class OrderService {
         // 7. Persist order
         Order savedOrder = orderRepository.save(order);
 
-        // 8. Build response
-        OrderResponse orderResponse = new OrderResponse();
+        // 8. Checkout cart
+        cartClient.checkoutCart(cartResponse.getId(), cartResponse.getCustomerId());
 
-        orderResponse.setId(savedOrder.getId());
-        orderResponse.setCartId(savedOrder.getCartId());
-        orderResponse.setCustomerId(savedOrder.getCustomerId());
-        orderResponse.setItems(savedOrder.getOrderItems());
-        orderResponse.setStatus(savedOrder.getStatus());
-        orderResponse.setTotalAmount(savedOrder.getTotalAmount());
-
-        return orderResponse;
+        return mapToOrderResponse(savedOrder);
     }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderById(UUID orderId, UUID customerId) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() ->
+                        new OrderNotFoundException("Order does not exist")
+                );
+
+        if (!order.getCustomerId().equals(customerId)) {
+            throw new InvalidOrderException(
+                    "You are not authorized to access this order"
+            );
+        }
+
+        return mapToOrderResponse(order);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrderByCustomerId(UUID customerId) {
+        List<Order> orderList = orderRepository.findByCustomerId(customerId);
+
+        List<OrderResponse> orderResponseList = new ArrayList<>();
+
+        for (Order order : orderList) {
+            orderResponseList.add(mapToOrderResponse(order));
+        }
+
+        return orderResponseList;
+    }
+
+    @Transactional
+    public void cancelOrder(UUID orderId, UUID customerId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Order does not exist!"));
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new InvalidOrderException("Order already cancelled");
+        }
+
+        if (order.getStatus() == OrderStatus.PAYMENT_FAILED) {
+            throw new InvalidOrderException("Failed payment order cannot be cancelled");
+        }
+
+        if (!order.getCustomerId().equals(customerId)) {
+            throw new InvalidOrderException(
+                    "You are not authorized to access this order"
+            );
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+
+        orderRepository.save(order);
+    }
+
+
+    private OrderResponse mapToOrderResponse(Order order) {
+
+        OrderResponse response = new OrderResponse();
+
+        response.setId(order.getId());
+        response.setCartId(order.getCartId());
+        response.setCustomerId(order.getCustomerId());
+        response.setItems(order.getOrderItems());
+        response.setStatus(order.getStatus());
+        response.setTotalAmount(order.getTotalAmount());
+
+        return response;
+    }
+
+
 }

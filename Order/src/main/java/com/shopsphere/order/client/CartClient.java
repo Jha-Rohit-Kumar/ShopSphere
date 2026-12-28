@@ -4,6 +4,7 @@ import com.shopsphere.order.dto.response.CartResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.UUID;
 
@@ -17,4 +18,7 @@ public interface CartClient {
     CartResponse getCartById(
             @PathVariable("cartId") UUID cartId
     );
+
+    @PutMapping("/api/v1/cart/{cartId}/checkout")
+    void checkoutCart(@PathVariable UUID cartId, @PathVariable UUID customerId);
 }
