@@ -18,4 +18,6 @@ public class CartItemResponse {
     private BigDecimal unitPrice;
 
     private String imageUrl;
+
+    private String sku;
 }

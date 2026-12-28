@@ -15,7 +15,19 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
-@Table(name = "orders")
+@Table(
+        name = "orders",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_order_idempotency_key",
+                        columnNames = "idempotency_key"
+                ),
+                @UniqueConstraint(
+                        name = "uk_order_number",
+                        columnNames = "order_number"
+                )
+        }
+)
 public class Order {
 
     @Id
@@ -37,6 +49,9 @@ public class Order {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status;
+
+    @Column(name = "idempotency_key", nullable = false, updatable = false)
+    private UUID idempotencyKey;
 
     @OneToMany(
             mappedBy = "order",

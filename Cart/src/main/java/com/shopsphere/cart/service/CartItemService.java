@@ -64,6 +64,7 @@ public class CartItemService {
             cartItem.setQuantity(addCartItemRequest.getQuantity());
             cartItem.setProductName(productResponse.getName());
             cartItem.setImageUrl(productResponse.getImageUrl());
+            cartItem.setSku(productResponse.getSku());
         } else {
             cartItem.setQuantity(cartItem.getQuantity() + addCartItemRequest.getQuantity());
         }

@@ -45,6 +45,7 @@ public class OrderItem {
     private int quantity;
 
     @Column(nullable = false, precision = 12, scale = 2)
+    @PositiveOrZero
     private BigDecimal subtotal;
 
     private Instant createdAt;

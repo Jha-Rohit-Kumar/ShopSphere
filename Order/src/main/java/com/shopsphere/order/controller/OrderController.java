@@ -2,7 +2,6 @@ package com.shopsphere.order.controller;
 
 import com.shopsphere.order.dto.request.CreateOrderRequest;
 import com.shopsphere.order.dto.response.OrderResponse;
-import com.shopsphere.order.entity.Order;
 import com.shopsphere.order.service.JwtService;
 import com.shopsphere.order.service.OrderService;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +26,7 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(
             @RequestHeader("Authorization") String authorization,
+            @RequestHeader("Idempotency-Key") UUID idempotencyKey,
             @RequestBody CreateOrderRequest request) {
 
         String token = authorization.substring(7);
@@ -34,7 +34,7 @@ public class OrderController {
         UUID customerId = jwtService.extractUserId(token);
 
         return ResponseEntity.ok(
-                orderService.createOrder(customerId, request)
+                orderService.createOrder(customerId, request, idempotencyKey)
         );
     }
 

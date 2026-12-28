@@ -49,6 +49,9 @@ public class CartItem {
     @Positive
     private int quantity;
 
+    @Column(name = "sku", nullable = false, length = 50)
+    private String sku;
+
     private Instant createdAt;
     private Instant updatedAt;
 
