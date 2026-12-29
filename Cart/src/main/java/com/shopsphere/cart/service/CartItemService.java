@@ -10,9 +10,9 @@ import com.shopsphere.cart.enums.CartStatus;
 import com.shopsphere.cart.expetion.*;
 import com.shopsphere.cart.repository.CartItemRepository;
 import com.shopsphere.cart.repository.CartRepository;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -74,6 +74,7 @@ public class CartItemService {
     }
 
 
+    @Transactional(readOnly = true)
     public List<CartItem> getCartItemByCartId(UUID cartId) {
 
         cartRepository.findById(cartId).orElseThrow(() ->  new CartNotFoundException("Cart is not available"));

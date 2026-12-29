@@ -19,6 +19,9 @@ public interface CartClient {
             @PathVariable("cartId") UUID cartId
     );
 
-    @PutMapping("/api/v1/cart/{cartId}/checkout")
-    void checkoutCart(@PathVariable UUID cartId, @PathVariable UUID customerId);
+    @PutMapping("/api/v1/cart/{customerId}/{cartId}/checkout")
+    void checkoutCart(
+            @PathVariable("customerId") UUID customerId,
+            @PathVariable("cartId") UUID cartId
+    );
 }

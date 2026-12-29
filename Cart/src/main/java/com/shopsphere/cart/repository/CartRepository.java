@@ -33,4 +33,11 @@ public interface CartRepository extends JpaRepository<Cart, UUID> {
             @Param("newStatus") CartStatus newStatus
     );
 
+    @Query("""
+        SELECT c FROM Cart c
+        LEFT JOIN FETCH c.cartItems
+        WHERE c.id = :id
+    """)
+    Optional<Cart> findByIdWithItems(@Param("id") UUID id);
+
 }

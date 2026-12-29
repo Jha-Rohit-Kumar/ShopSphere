@@ -19,3 +19,7 @@ server:
 services:
   cart:
     url : http://localhost:8083
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 900000

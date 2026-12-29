@@ -33,7 +33,12 @@ public class CartService {
 
     @Transactional(readOnly = true)
     public Cart getCartById(UUID id) {
-        return cartRepository.findById(id).orElseThrow(() -> new CartNotFoundException("Cart for the user not found"));
+
+        return cartRepository.findByIdWithItems(id)
+                .orElseThrow(() ->
+                        new CartNotFoundException(
+                                "Cart for the user not found"
+                        ));
     }
 
     @Transactional(readOnly = true)
@@ -81,6 +86,10 @@ public class CartService {
                 CartStatus.ACTIVE,
                 CartStatus.CHECKED_OUT
         );
+
+        System.out.println("Checkout cartId: " + cartId);
+        System.out.println("Checkout customerId: " + customerId);
+        System.out.println("Updated rows: " + updatedRows);
 
         if (updatedRows == 0) {
             throw new IllegalCartStatusException(

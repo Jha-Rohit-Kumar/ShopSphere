@@ -108,7 +108,7 @@ public class OrderCreationService {
         Order savedOrder = orderRepository.saveAndFlush(order);
 
         // Checkout only after the order insert succeeds
-        cartClient.checkoutCart(cartResponse.getId(), customerId);
+        cartClient.checkoutCart(customerId, cartResponse.getId());
 
         return savedOrder;
     }

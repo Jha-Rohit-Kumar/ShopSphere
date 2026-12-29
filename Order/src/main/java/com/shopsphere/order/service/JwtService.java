@@ -19,22 +19,17 @@ public class JwtService {
     public JwtService(JwtProperties jwtProperties) {
         this.jwtProperties = jwtProperties;
 
-        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.getSecret());
-        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
-    }
+        String secret = jwtProperties.getSecret();
 
-    public boolean isTokenValid(String token){
-        try {
-            Jwts.parser()
-                    .verifyWith(secretKey)
-                    .build()
-                    .parseSignedClaims(token);
-
-            return true;
-
-        } catch (JwtException | IllegalArgumentException e) {
-            return false;
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT secret is missing. Configure jwt.secret."
+            );
         }
+
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+
+        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
     public UUID extractUserId(String token) {

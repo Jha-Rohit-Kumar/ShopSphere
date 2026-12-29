@@ -5,6 +5,8 @@ import { isAxiosError } from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { getActiveCartByCustomerId, updateCartItemQuantity, removeCartItem } from '../../services/cartService';
 import type { Cart } from '../../types/Cart';
+import { createOrder } from '../../services/orderService';
+import type { OrderResponse } from '../../types/Order';
 
 function CartPage() {
 
@@ -15,6 +17,56 @@ function CartPage() {
     const [error, setError] = useState('');
     const [updatingItemId, setUpdatingItemId] = useState<string | null>(null);
     const [actionError, setActionError] = useState('');
+    const [orderSubmitting, setOrderSubmitting] = useState(false);
+    const [orderError, setOrderError] = useState('');
+    const [createdOrder, setCreatedOrder] = useState<OrderResponse | null>(null);
+
+    const handlePlaceOrder = async () => {
+
+        if (!cart || orderSubmitting) return;
+
+        try {
+            setOrderSubmitting(true);
+            setOrderError('');
+
+            // Reuse the same key if this checkout is retried
+            const storageKey =
+                `shopsphere_order_idempotency_${cart.id}`;
+
+            let idempotencyKey =
+                sessionStorage.getItem(storageKey);
+
+            if (!idempotencyKey) {
+                idempotencyKey = crypto.randomUUID();
+
+                sessionStorage.setItem(
+                    storageKey,
+                    idempotencyKey
+                );
+            }
+
+            const order = await createOrder(
+                { cartId: cart.id },
+                idempotencyKey
+            );
+
+            // Successful response received
+            sessionStorage.removeItem(storageKey);
+
+            setCreatedOrder(order);
+
+        } catch (error: unknown) {
+
+            console.error('Order creation failed:', error);
+
+            setOrderError(
+                'Unable to place your order. Please retry.'
+            );
+
+        } finally {
+            setOrderSubmitting(false);
+        }
+    };
 
     const handleQuantityChange = async (
         cartItemId: string,
@@ -164,6 +216,58 @@ function CartPage() {
         );
     }
 
+    if (createdOrder) {
+        return (
+            <div className="container mt-5">
+                <div className="card shadow-sm">
+                    <div className="card-body text-center p-5">
+
+                        <div className="text-success mb-3">
+                            <i className="bi bi-check-circle-fill fs-1"></i>
+                        </div>
+
+                        <h2>Order Placed Successfully!</h2>
+
+                        <p className="text-muted mt-3">
+                            Thank you for shopping with ShopSphere.
+                        </p>
+
+                        <hr />
+
+                        <p>
+                            <strong>Order ID:</strong>
+                            <br />
+                            {createdOrder.id}
+                        </p>
+
+                        <p>
+                            <strong>Order Status:</strong>
+                            <br />
+                            <span className="badge bg-warning text-dark">
+                                {createdOrder.status}
+                            </span>
+                        </p>
+
+                        <p>
+                            <strong>Total Amount:</strong>
+                            <br />
+                            {currencyFormatter.format(
+                                Number(createdOrder.totalAmount)
+                            )}
+                        </p>
+
+                        <a
+                            href="/products"
+                            className="btn btn-primary mt-3"
+                        >
+                            Continue Shopping
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        );
+    }
     return (
         <div className="container mt-4">
 
@@ -291,6 +395,7 @@ function CartPage() {
                 <div className="col-lg-4">
 
                     <div className="card">
+                        
                         <div className="card-body">
 
                             <h5 className="card-title">
@@ -315,14 +420,35 @@ function CartPage() {
                                 </strong>
                             </div>
 
+                            {orderError && (
+                                <div className="alert alert-danger mt-3">
+                                    {orderError}
+                                </div>
+                            )}
+
                             <button
                                 className="btn btn-primary w-100 mt-3"
-                                disabled
+                                disabled={
+                                    orderSubmitting ||
+                                    updatingItemId !== null ||
+                                    createdOrder !== null
+                                }
+                                onClick={handlePlaceOrder}
                             >
-                                Proceed to Checkout
+                                {orderSubmitting ? (
+                                    <>
+                                        <span className="spinner-border spinner-border-sm me-2" />
+                                        Placing Order...
+                                    </>
+                                ) : createdOrder ? (
+                                    'Order Placed'
+                                ) : (
+                                    'Place Order'
+                                )}
                             </button>
 
                         </div>
+
                     </div>
 
                 </div>
