@@ -101,6 +101,8 @@ public class OrderCreationService {
 
         // 6. Set order details
         order.setTotalAmount(totalAmount);
+        // Generate order number
+        order.setOrderNumber(generateOrderNumber());
         // Set idempotency key
         order.setIdempotencyKey(idempotencyKey);
 
@@ -111,5 +113,12 @@ public class OrderCreationService {
         cartClient.checkoutCart(customerId, cartResponse.getId());
 
         return savedOrder;
+    }
+
+    private String generateOrderNumber() {
+        return "ORD-" + UUID.randomUUID()
+                .toString()
+                .substring(0, 8)
+                .toUpperCase();
     }
 }
